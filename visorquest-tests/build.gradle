@@ -1,0 +1,8 @@
+dependencies {
+    testImplementation project(':visorquest-core')
+    testImplementation project(':visorquest-pojlib')
+    testImplementation project(':visorquest-mod:common')
+    testImplementation project(':visorquest-mod:versions:mc_1_20_1')
+    testImplementation project(':visorquest-mod:versions:mc_1_21_1')
+    testImplementation project(':visorquest-mod:versions:mc_26_2')
+}

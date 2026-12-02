@@ -1,0 +1,4 @@
+dependencies {
+    implementation project(':visorquest-core')
+    implementation project(':visorquest-mod:common')
+}

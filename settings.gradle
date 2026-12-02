@@ -1,0 +1,37 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        google()
+        mavenCentral()
+        maven {
+            name = "Fabric"
+            url = "https://maven.fabricmc.net/"
+        }
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+    repositories {
+        google()
+        mavenCentral()
+        maven {
+            name = "Fabric"
+            url = "https://maven.fabricmc.net/"
+        }
+        maven {
+            name = "JitPack"
+            url = "https://jitpack.io"
+        }
+    }
+}
+
+rootProject.name = "VisorQuest"
+
+include(":visorquest-core")
+include(":visorquest-pojlib")
+include(":visorquest-mod:common")
+include(":visorquest-mod:versions:mc_1_20_1")
+include(":visorquest-mod:versions:mc_1_21_1")
+include(":visorquest-mod:versions:mc_26_2")
+include(":visorquest-tests")

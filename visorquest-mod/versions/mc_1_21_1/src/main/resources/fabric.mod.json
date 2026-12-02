@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "visorquest",
+  "version": "0.1.0-alpha+1.21.1",
+  "name": "VisorQuest (MC 1.21.1)",
+  "description": "QuestCraft OpenXR/EGL integration bridge for Visor on Meta Quest (Minecraft 1.21.1).",
+  "authors": ["VisorQuest Contributors"],
+  "license": "LGPL-3.0-or-later",
+  "environment": "client",
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "fabric-api": ">=0.116.17",
+    "minecraft": ">=1.21 <1.21.2",
+    "java": ">=21",
+    "visor": ">=0.6.1"
+  }
+}

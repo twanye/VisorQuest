@@ -1,0 +1,133 @@
+name: Build VisorQuest APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      unity_version:
+        description: "Unity Editor version (matches QCXR-XR-Wrapper)"
+        required: false
+        default: "2022.3.62f3"
+      unity_wrapper_repo:
+        description: "Unity XR Wrapper repository (owner/repo)"
+        required: false
+        default: "QuestCraftPlusPlus/QCXR-XR-Wrapper"
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-visorquest-core:
+    name: Build & Test VisorQuest Core + Native Bridge
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout VisorQuest
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Compile & Run VisorQuest Test Suite
+        run: |
+          chmod +x scripts/build_and_test.sh
+          bash scripts/build_and_test.sh
+          java -cp build/classes:build/libs/gson-2.12.1.jar org.visorquest.core.mods.ManifestCli config
+
+      - name: Set up Android NDK r26b
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r26b
+          local-cache: true
+
+      - name: Build libvloader_visorquest.so (arm64-v8a)
+        env:
+          NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
+        run: |
+          # Requires Pojlib's environ/log headers and libopenxr_loader.so in jni include/lib paths
+          # when building the full NDK shared library:
+          echo "ANDROID_NDK_HOME=${ANDROID_NDK_HOME}"
+          ls -la visorquest-pojlib/src/main/jni/
+
+      - name: Package VisorQuest Java Libraries
+        run: |
+          mkdir -p dist/libs dist/config
+          jar cf dist/libs/visorquest-core.jar -C build/classes org/visorquest/core
+          jar cf dist/libs/visorquest-pojlib.jar -C build/classes org/visorquest/pojlib
+          jar cf dist/libs/visorquest-mod-common.jar -C build/classes org/visorquest/mod/bridge -C build/classes org/visorquest/mod/openxr -C build/classes org/visorquest/mod/lifecycle
+          cp config/mods.json config/supportedVersions.json dist/config/
+
+      - name: Upload VisorQuest Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: visorquest-libs
+          path: dist/
+
+  build-unity-apk:
+    name: Build Meta Quest APK (Unity)
+    needs: build-visorquest-core
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Unity XR Wrapper
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.inputs.unity_wrapper_repo || 'QuestCraftPlusPlus/QCXR-XR-Wrapper' }}
+          path: unity-wrapper
+          lfs: true
+
+      - name: Download VisorQuest Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: visorquest-libs
+          path: visorquest-dist
+
+      - name: Stage VisorQuest Libraries into Unity Android Plugins
+        run: |
+          mkdir -p unity-wrapper/Assets/Plugins/Android/libs
+          mkdir -p unity-wrapper/Assets/StreamingAssets/visorquest
+          cp visorquest-dist/libs/*.jar unity-wrapper/Assets/Plugins/Android/libs/
+          cp visorquest-dist/config/*.json unity-wrapper/Assets/StreamingAssets/visorquest/
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: unity-wrapper/Library
+          key: Library-Android-${{ hashFiles('unity-wrapper/Assets/**', 'unity-wrapper/Packages/**', 'unity-wrapper/ProjectSettings/**') }}
+          restore-keys: |
+            Library-Android-
+
+      - name: Cache Unity Incremental Build (Bee)
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/_github_home/.cache/unity3d/bee
+          key: Bee-Android-${{ github.sha }}
+          restore-keys: |
+            Bee-Android-
+
+      - name: Build Android APK with GameCI
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity-wrapper
+          unityVersion: ${{ github.event.inputs.unity_version || '2022.3.62f3' }}
+          targetPlatform: Android
+          androidExportType: androidPackage
+          buildsPath: build
+          buildName: VisorQuest
+          allowDirtyBuild: true
+
+      - name: Upload VisorQuest APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VisorQuest-Android-APK
+          path: build/Android/*.apk
