@@ -203,6 +203,69 @@
       ],
       "runtimeNote": "Java 25 (OpenJDK 25.0.4.1.1 android-arm64 build from MisterEnglishDev/QuestCraftPlus-Pojlib release jre25-android-arm64; no published build source yet, testing only) in runtimes/JRE-25 next to the default runtimes/JRE. Renderer MobileGlues (libmobileglues.so, LGPL-2.1, from QuestCraftPlusPlus/Pojlib QuestCraft-6.0.1). LWJGL: 3.3.3 GLFW shim + QuestCraftPlus+ 26.x patches; lwjgl-vulkan Java classes kept because the 26.x client constructs its Vulkan backend class (OpenGL is tried first). Untested on device. JNA: 26.2 ships JNA 5.17 (native API 7.0.x) so it loads libjnidispatch704.so (JNA native 7.0.4, same binary as QuestCraftPlusPlus/Pojlib QuestCraft-6.0.1); the default libjnidispatch.so (6.1.2) is unchanged for 1.20.1/1.21.1.",
       "perfModsNote": "No perf mods for 26.2 yet: upstream QuestCraft mods.json has no 26.2 entry. Fabric API comes from installFabricApi above."
+    },
+    {
+      "id": "26.3",
+      "questReady": false,
+      "javaMajor": 25,
+      "fabricLoaderVersion": "0.20.1",
+      "fabricApi": {
+        "slug": "Fabric-API",
+        "artifactName": null,
+        "version": null,
+        "url": null,
+        "sha1": null,
+        "size": 0,
+        "type": "mod",
+        "todo": "TODO(User): Visor's 26.3 Stonecutter target pins fabric_api_version 0.161.0, but the exact 0.161.0+26.3 build, URL, SHA-1 and size were not looked up (Modrinth was not reachable from the build session). Fill from Modrinth P7dR8mSH, newest 26.3 release."
+      },
+      "installFabricApi": true,
+      "removeMods": [],
+      "visor": {
+        "slug": "Visor",
+        "artifactName": "Visor.jar",
+        "version": "0.6.1+questcraft",
+        "assetPath": null,
+        "url": null,
+        "sha1": null,
+        "size": 0,
+        "downloadLink": null,
+        "type": "mod",
+        "todo": "TODO(User): no Quest Visor jar for 26.3 yet. The visor-quest-build.yml matrix now builds 26.3 on claude/26.3 (compile check only). Copy the CI jar to Pojlib/src/main/assets/mods/26.3/Visor.jar and fill assetPath, sha1, size. Not useful until the SDL3 runtime exists, see docs/26.3-PLAN.md."
+      },
+      "visorEssentials": {
+        "slug": "VisorEssentials",
+        "artifactName": "VisorEssentials.jar",
+        "version": null,
+        "assetPath": null,
+        "url": null,
+        "sha1": null,
+        "size": 0,
+        "downloadLink": null,
+        "type": "mod",
+        "todo": "TODO(User): the Modrinth project page (R4fBkFEC) lists 26.3 as supported, but the version id, file name, SHA-1 and size could not be read from the build session. Look up the 26.3 Fabric version, confirm 'visor >=0.6.1' and 'fabricloader >=0.19.5', then fill in."
+      },
+      "bundledMods": [],
+      "downloadedMods": [],
+      "lwjglBundleId": "3.4.3-sdl3-todo",
+      "lwjglAssetPath": null,
+      "lwjglVulkanClasses": true,
+      "runtime": {
+        "id": "JRE-25",
+        "url": "https://github.com/MisterEnglishDev/QuestCraftPlus-Pojlib/releases/download/jre25-android-arm64/JRE25.zip",
+        "sha256": "221acb8ef910d17435f9539db454a7a293f548430f289eb81446b58004f2a4f1",
+        "size": 48955276
+      },
+      "renderer": "MobileGlues",
+      "extraJvmArgs": [
+        "--sun-misc-unsafe-memory-access=allow",
+        "--enable-native-access=ALL-UNNAMED",
+        "-Djna.boot.library.name=jnidispatch704",
+        "-XX:StackShadowPages=32",
+        "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED"
+      ],
+      "runtimeNote": "26.3 placeholder, NOT launchable. Java 25 runtime and MobileGlues are reused from 26.2 (same JRE25.zip pin, testing only). The last two JVM args (-XX:StackShadowPages=32, --add-exports java.base/jdk.internal.misc) come from docs/26X-PLAN.md 5.3 and one user report (ZalithLauncher2 issue 2081); verify them against the Mojang 26.3 version JSON, which was re-issued on 2026-11-25 (manifest hash 8696584e, patched lwjgl-freetype 3.4.3-mojang-2.15.0, asset index id 34). 26.3 replaces GLFW with SDL3 and needs LWJGL 3.4.3 jars and Android natives (SDL3, freetype, shaderc, spirv-cross, vma, openal, stb, opengl); none of that is in Pojlib yet.",
+      "perfModsNote": "None pinned for 26.3."
     }
   ]
 }
